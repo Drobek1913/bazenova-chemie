@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bazénová chemie</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Bazén chemie">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--txt:#e8eefc;--mut:#a7b9d8;--acc:#22c55e;--warn:#fde68a;--bad:#fecaca;--line:#354665}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));line-height:1.45}main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:6px 0}h2{font-size:1.1rem;margin:0 0 12px}p{margin:8px 0}.sub,.hint,small{color:var(--mut);font-size:.86rem}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}label{display:block;color:var(--mut);font-size:.84rem;margin-bottom:4px}input,select{width:100%;padding:11px 9px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:1rem;min-height:44px}input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc)}.check{display:flex;align-items:flex-start;gap:8px;color:var(--txt);font-size:.9rem;margin:12px 0}.check input{width:20px;min-height:20px;flex:none;margin:2px 0}button{width:100%;min-height:48px;padding:12px;border:0;border-radius:11px;background:var(--acc);color:#05210f;font-weight:750;font-size:1rem;cursor:pointer}.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.warnbox,.badbox,.tipbox{padding:12px;border-radius:10px;margin:10px 0;font-size:.9rem}.warnbox{background:#392c11;color:var(--warn);border:1px solid #8b661f}.badbox{background:#3b1113;color:var(--bad);border:1px solid #933}.tipbox{background:#103321;color:#bbf7d0;border:1px solid #166534}.value{font-size:2rem;font-weight:800;overflow-wrap:anywhere;letter-spacing:-.03em}.resultline{border-top:1px solid var(--line);padding:10px 0}.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);font-size:.76rem;padding:3px 8px;border-radius:999px;color:var(--mut)}[hidden]{display:none!important}a{color:#93c5fd;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:650}output{display:block}.nowrap{white-space:nowrap}@media(max-width:350px){.grid,.btns{grid-template-columns:1fr}}@media print{body{background:white;color:black}.card{background:white;color:black;border-color:#aaa}button{display:none}label,.hint,.sub,small{color:#333}input,select{background:white;color:black}.warnbox,.tipbox,.badbox{background:white;color:black}a{color:#333}}
+</style>
+</head>
+<body><main>
+<span class="pill">v3.1 · pracovní pomůcka</span> <span class="pill" id="offline">offline: zatím ne</span>
+<h1>🧪 Bazénová chemie</h1>
+<p class="sub">Naměřené hodnoty → jedna zvolená úprava → přepočet podle konkrétního přípravku. Prázdné pole není nula.</p>
+<div class="warnbox">Pouze orientační výpočet pro soukromý bazén s chlorovou dezinfekcí. Nenahrazuje etiketu, bezpečnostní list, návod technologie ani posouzení technikem. Neurčuje, zda je voda bezpečná ke koupání. U veřejného bazénu, vířivky či kontaminace nepoužívej jako dávkovací návod.</div>
+<div class="card">
+<h2>1. Bazén a měření</h2>
+<div class="grid">
+<div><label for="pool">Typ bazénu</label><select id="pool"><option value="">Vyber typ</option><option value="outdoor">Venkovní soukromý</option><option value="indoor">Vnitřní soukromý</option><option value="other">Veřejný / vířivka / jiné</option></select></div>
+<div><label for="vol">Objem vody (m³)</label><input id="vol" type="text" autocomplete="off" inputmode="decimal" placeholder="např. 30"></div>
+<div><label for="ph">pH vody</label><input id="ph" type="text" autocomplete="off" inputmode="decimal" placeholder="naměřené"></div>
+<div><label for="ta">Alkalita (TAC)</label><input id="ta" type="text" autocomplete="off" inputmode="decimal" placeholder="mg/l jako CaCO₃"></div>
+<div><label for="fc">Volný chlor</label><input id="fc" type="text" autocomplete="off" inputmode="decimal" placeholder="mg/l"></div>
+<div><label for="cya">Stabilizátor (CYA)</label><input id="cya" type="text" autocomplete="off" inputmode="decimal" placeholder="mg/l"></div>
+<div><label for="salt">Sůl (NaCl)</label><input id="salt" type="text" autocomplete="off" inputmode="decimal" placeholder="g/l"></div>
+</div>
+<label class="check"><input type="checkbox" id="solinator"> Bazén má solinátor</label>
+<label class="check"><input type="checkbox" id="fresh"> Měření jsou aktuální, v rozsahu použitých testů; objem i jednotky jsem ověřil/a.</label>
+<button id="btnReset" class="ghost" type="button">Nový bazén / vymazat měření</button>
+</div>
+<div class="card">
+<h2>2. Vyber jednu úpravu</h2>
+<label for="op">Parametr</label>
+<select id="op"><option value="">Vyber úpravu</option>
+<option value="phminus">pH −</option><option value="phplus">pH +</option><option value="ta">Alkalita +</option><option value="cya">Stabilizátor +</option><option value="salt">Sůl +</option><option value="chlor">Chlor – běžné zvýšení</option><option value="shock">Chlor – šok dle návodu výrobce</option></select>
+<div id="settings" hidden>
+<p id="opHint" class="hint"></p><p id="profileInfo" class="hint" hidden>Koeficient a případné údaje byly načteny z tabulky dole. Zkontroluj etiketu a potvrď platnost pro tento bazén.</p>
+<div class="grid">
+<div><label for="target" id="targetLabel">Cílová hodnota</label><input id="target" type="text" autocomplete="off" inputmode="decimal"></div>
+<div><label for="product">Název přípravku / technologie</label><input id="product" type="text" maxlength="160" placeholder="přesný název"></div>
+</div>
+<div id="labelDose" hidden>
+<p class="hint">Zadej údaje z etikety pro jeden definovaný krok. U pH výpočet používá nejvýše jeden takový krok. U alkality se dávka přepočte na potřebnou změnu a omezí maximem přípravku.</p>
+<div class="grid">
+<div><label for="labelAmount">Dávka dle etikety</label><input id="labelAmount" type="text" autocomplete="off" inputmode="decimal"></div>
+<div><label for="labelUnit">Jednotka dávky</label><select id="labelUnit"><option value="">Vyber</option><option value="g">g</option><option value="ml">ml</option></select></div>
+<div><label for="labelVolume">Pro objem (m³)</label><input id="labelVolume" type="text" autocomplete="off" inputmode="decimal"></div>
+<div><label for="labelStep" id="stepLabel">Změna hodnoty</label><input id="labelStep" type="text" autocomplete="off" inputmode="decimal"></div>
+</div>
+</div>
+<div id="activeDose" hidden>
+<p id="activeHint" class="hint"></p>
+<div class="grid">
+<div id="formWrap"><label for="form">Typ přípravku</label><select id="form"><option value="">Vyber</option><option value="solid">Rychle rozpustný granulát / prášek (% hmotnosti)</option><option value="liquid">Tekutý (g/l dostupného chloru)</option><option value="slow">Pomalu rozpustné tablety</option></select></div>
+<div><label for="strength" id="strengthLabel">Koncentrace z etikety</label><input id="strength" type="text" autocomplete="off" inputmode="decimal"></div>
+</div>
+</div>
+<div class="grid" style="margin-top:12px">
+<div><label for="maxDose" id="maxLabel">Nejvyšší jednorázová dávka dle návodu (g nebo ml)</label><input id="maxDose" type="text" autocomplete="off" inputmode="decimal"></div>
+<div><label for="maxVolume">Pro objem (m³)</label><input id="maxVolume" type="text" autocomplete="off" inputmode="decimal"></div>
+</div>
+<label class="check"><input id="confirmed" type="checkbox"> Ověřil/a jsem přípravek, cíl, koncentraci (nebo tabulku), maximum pro jednu aplikaci a vhodnost pro tento bazén podle aktuálního návodu.</label>
+<label id="shockCheckWrap" class="check" hidden><input id="shockCheck" type="checkbox"> Tento přípravek je pro šok výslovně určen; cíl je konečná koncentrace z jeho návodu, ne automatické zvýšení o 10 mg/l. Nejde o řešení fekální či jiné závažné kontaminace.</label>
+</div>
+<button id="btnCalc" type="button">Spočítat zvolenou úpravu</button>
+<output id="out" aria-live="polite"></output>
+</div>
+<details class="card" id="coefCard" open>
+<summary>⚙️ Koeficienty dávkování (uprav dle svých přípravků)</summary>
+<p class="hint">Vráceny původní nastavitelné koeficienty. Čísla jsou převzaté příklady z tvého původního HTML, nikoli ověřené dávky. U každého přípravku doplň podle etikety skutečný koeficient, název a maximální jednorázovou dávku. CYA 2 g odpovídají 50 % kyseliny kyanurové; čistá látka má koeficient 1 g/m³ na 1 mg/l.</p><section class="resultline">
+<strong>pH+</strong><div class="grid" style="margin-top:8px">
+<div><label for="cPlus">g na 0,1 pH / m³</label><input id="cPlus" type="text" autocomplete="off" inputmode="decimal" value="2.5"></div>
+<div><label for="pPlus">Název přípravku</label><input id="pPlus" type="text" maxlength="160" placeholder="dle etikety"></div>
+<div><label for="mPlus">Maximum jedné aplikace (g/m³)</label><input id="mPlus" type="text" autocomplete="off" inputmode="decimal" placeholder="dle etikety"></div></div></section><section class="resultline">
+<strong>pH−</strong><div class="grid" style="margin-top:8px">
+<div><label for="cMinus">g na 0,1 pH / m³</label><input id="cMinus" type="text" autocomplete="off" inputmode="decimal" value="5.0"></div>
+<div><label for="pMinus">Název přípravku</label><input id="pMinus" type="text" maxlength="160" placeholder="dle etikety"></div>
+<div><label for="mMinus">Maximum jedné aplikace (g/m³)</label><input id="mMinus" type="text" autocomplete="off" inputmode="decimal" placeholder="dle etikety"></div></div></section><section class="resultline">
+<strong>Alkalita+</strong><div class="grid" style="margin-top:8px">
+<div><label for="cTa">g na 1 mg/l TAC / m³</label><input id="cTa" type="text" autocomplete="off" inputmode="decimal" value="1.5"></div>
+<div><label for="pTa">Název přípravku</label><input id="pTa" type="text" maxlength="160" placeholder="dle etikety"></div>
+<div><label for="mTa">Maximum jedné aplikace (g/m³)</label><input id="mTa" type="text" autocomplete="off" inputmode="decimal" placeholder="dle etikety"></div></div></section><section class="resultline">
+<strong>Stabilizátor (CYA)</strong><div class="grid" style="margin-top:8px">
+<div><label for="cCya">g na 1 mg/l CYA / m³</label><input id="cCya" type="text" autocomplete="off" inputmode="decimal" value="2.0"></div>
+<div><label for="pCya">Název přípravku</label><input id="pCya" type="text" maxlength="160" placeholder="dle etikety"></div>
+<div><label for="mCya">Maximum jedné aplikace (g/m³)</label><input id="mCya" type="text" autocomplete="off" inputmode="decimal" placeholder="dle etikety"></div></div></section><div class="btns"><button id="saveProfiles" type="button">Uložit koeficienty</button><button id="applyProfiles" type="button" class="ghost">Použít pro vybranou úpravu</button></div>
+<output id="profileStatus" aria-live="polite"></output><p class="hint">Ukládá se pouze nastavení čtyř přípravků do prohlížeče, nikdy měření. Pokud prohlížeč u místního HTML ukládání nepovolí, zůstane nastavení dostupné jen do zavření stránky. Pro tekuté pH přípravky můžeš dál zadat vlastní dávku v ml přímo ve výpočtu.</p></details>
+<div class="card">
+<h2>3. Rovnováha vody · LSI</h2>
+<p class="hint">Orientační nasycení CaCO₃; nikoliv certifikát bezpečnosti nebo předpověď veškeré koroze. Používá pH z měření výše a skutečné TDS včetně soli.</p>
+<div class="grid">
+<div><label for="temp">Teplota (°C)</label><input id="temp" type="text" autocomplete="off" inputmode="decimal"></div>
+<div><label for="ch">Vápenatá tvrdost (mg/l jako CaCO₃)</label><input id="ch" type="text" autocomplete="off" inputmode="decimal"></div>
+<div><label for="alkCorr">Karbonátová alkalita (mg/l jako CaCO₃)</label><input id="alkCorr" type="text" autocomplete="off" inputmode="decimal"></div>
+<div><label for="tds">TDS (mg/l, včetně soli)</label><input id="tds" type="text" autocomplete="off" inputmode="decimal"></div>
+</div>
+<p class="hint">Nepoužívej automaticky celkové TAC: při CYA, boritanech či jiných pufrech potřebuješ korigovanou alkalitu. Hodnotu přebírej z validního měření / výpočtu.</p>
+<label class="check"><input id="lsiConfirm" type="checkbox"> Potvrzuji správné jednotky a korigovanou alkalitu.</label>
+<button id="btnLsi" class="ghost" type="button">Spočítat LSI</button>
+<output id="lsiOut" aria-live="polite"></output>
+</div>
+<div class="card">
+<h2>Bezpečnost</h2>
+<p>Nedávkuj dva přípravky najednou. Nemíchej kyseliny s chlorovými přípravky ani různé chlorové produkty. Dodrž postup, cirkulaci, odstupy, ochranné pomůcky a zákaz koupání dle konkrétní etikety. Přípravek předem rozpouštěj jen tehdy, když to výrobce předepisuje; v takovém případě přidávej přípravek do vody, nikdy obráceně. Po každé úpravě znovu změř hodnoty.</p>
+<p class="hint">Kalkulačka nepředpokládá, že je možné kombinovat úpravu alkality a pH či CYA a chloru. Záměrně neukládá naměřené hodnoty do prohlížeče, aby se nepoužily pro jiný bazén.</p>
+<details><summary>Výpočty a zdroje</summary>
+<p>Chlor: rozdíl cílové a naměřené hodnoty v mg/l × objem v m³ = teoretické gramy dostupného chloru (jako Cl₂). Hmotnost = gramy / hmotnostní zlomek; tekutina = gramy / g/l × 1000 ml. Spotřebu chloru ani rozklad tento výpočet nepředpovídá. °Bé a % NaOCl nejsou automaticky g/l dostupného chloru.</p>
+<p>CYA: stejný převod mg/l × m³, dělený skutečným hmotnostním zlomkem kyseliny kyanurové. Sůl: rozdíl g/l × m³ = kg čistého NaCl; přepočet na skutečnou čistotu. pH a TAC: dávka z etikety × poměr objemů × poměr změny k dávkovacímu kroku. U pH je povolen nejvýše jeden krok, protože odezva závisí na pufrační schopnosti vody. Vše je omezeno maximem jedné aplikace podle návodu.</p>
+<p>LSI = pH − (9,3 + A + B − C − D); A = (log₁₀ TDS − 1)/10; B = −13,12 log₁₀(T + 273) + 34,55; C = log₁₀ Ca tvrdosti − 0,4; D = log₁₀ karbonátové alkality. Přibližný model pro běžnou bazénovou vodu, v rozhraní omezen na TDS pod 10 000 mg/l.</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.cdc.gov/healthy-swimming/about/home-pool-and-hot-tub-water-treatment-and-testing.html">CDC: domácí bazény, pH, chlor, CYA a měření DPD</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.cdc.gov/healthy-swimming/media/pdfs/Pool-Chemical-Safety-USE-poster-p.pdf">CDC: bezpečné zacházení s bazénovou chemií</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.pentair.com/en-us/about-pentair/newsroom/blog/saltwater-pool.html">Pentair: sůl podle manuálu konkrétního solinátoru</a></li>
+<li><a target="_blank" rel="noopener" href="https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1000OY3.TXT">US EPA: LSI, oddíl 5.5</a>; <a target="_blank" rel="noopener" href="https://www.usbr.gov/tsc/techreferences/mands/mands-pdfs/WQeval_documentation.pdf">US Bureau of Reclamation: omezení LSI pro TDS</a>.</li>
+</ul>
+<p class="hint">Zdroje jsou obecné odborné podklady, nikoli české závazné limity veřejných bazénů. Před nasazením u zákazníků ověř konkrétní přípravky a výsledky na vzorových měřeních.</p>
+</details>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>n.toLocaleString('cs-CZ',{maximumFractionDigits:d});
+const fail=m=>{throw new Error(m)};
+// Čárka i tečka jako desetinný oddělovač; cokoli nejednoznačného je NaN, nikdy tichý odhad.
+const dec=raw=>{const t=String(raw).replace(/\s/g,'').replace(',','.');return /^\d+(\.\d+)?$/.test(t)?Number(t):NaN};
+function num(id,min,max,strict=false){
+  const el=$(id), raw=el.value.trim();
+  if(!raw||!Number.isFinite(dec(raw)))fail('Chybí nebo je neplatná hodnota: '+(el.labels?.[0]?.textContent||id)+'.');
+  const n=dec(raw);
+  if(!Number.isFinite(n)||(strict?n<=min:n<min)||n>max)fail('Hodnota mimo rozsah výpočtu: '+(el.labels?.[0]?.textContent||id)+'.');
+  return n;
+}
+const isLabel=op=>['phminus','phplus','ta'].includes(op);
+const isCl=op=>['chlor','shock'].includes(op);
+const labelInfo={
+  phminus:['Cílové pH','Změna pH o (kladná)','U pH− zadej dávkovací krok z etikety. Nutné aktuální pH a TAC; pH není lineární.'],
+  phplus:['Cílové pH','Změna pH o (kladná)','U pH+ zadej dávkovací krok z etikety. Nutné aktuální pH a TAC; pH není lineární.'],
+  ta:['Cílová alkalita (mg/l jako CaCO₃)','Zvýšení TAC (mg/l)','Pouze zvýšení alkality. Přepočet podle etikety, ne automatická kombinace s pH+ či pH−.'],
+  cya:['Cílové CYA (mg/l)','','Pouze venkovní soukromý bazén, je-li stabilizátor výslovně povolen. CYA zvyšují také stabilizované chlorové přípravky.'],
+  salt:['Cílová sůl (g/l)','','Cíl z návodu skutečného solinátoru. Nepoužívá se univerzální hodnota.'],
+  chlor:['Cílový volný chlor (mg/l)','','Rychle rozpustný přípravek. Nutné znát dostupný chlor jako Cl₂, nikoli procenta NaOCl.'],
+  shock:['Konečný cílový volný chlor (mg/l)','','Zvýšení podle aktuálního měření a konkrétního šokového návodu. Neřeší závažnou kontaminaci.']
+};
+function render(id,type,title,msg){
+  const o=$(id); o.replaceChildren();
+  const box=document.createElement('div');box.className=type;
+  const strong=document.createElement('strong');strong.textContent=title;box.append(strong);
+  const p=document.createElement('p');p.textContent=msg;box.append(p);o.append(box);
+}
+function invalidate(){
+  $('out').replaceChildren();$('lsiOut').replaceChildren();
+}
+function resetProduct(){
+  for(const id of ['target','product','labelAmount','labelUnit','labelVolume','labelStep','form','strength','maxDose','maxVolume'])$(id).value='';
+  $('confirmed').checked=false;$('shockCheck').checked=false;
+}
+function updateOp(){
+  const op=$('op').value, info=labelInfo[op];
+  $('settings').hidden=!info;
+  $('labelDose').hidden=!isLabel(op);
+  $('activeDose').hidden=!op||isLabel(op);
+  $('formWrap').hidden=!isCl(op);
+  $('shockCheckWrap').hidden=op!=='shock';
+  if(info){
+    $('targetLabel').textContent=info[0];$('stepLabel').textContent=info[1];$('opHint').textContent=info[2];
+    $('activeHint').textContent=isCl(op)?'Údaj přesně z etikety: hmotnostní % dostupného chloru nebo g/l dostupného chloru. Pomalu rozpustné tablety nejsou vhodné pro tento přepočet okamžité dávky.':'Zadej čistotu účinné látky z etikety jako hmotnostní procento.';
+  }
+  updateUnit();
+}
+function updateUnit(){
+  const op=$('op').value;
+  const liquid=isCl(op)&&$('form').value==='liquid';
+  const unit=isLabel(op)?$('labelUnit').value:(liquid?'ml':'g');
+  $('strengthLabel').textContent=liquid?'Dostupný chlor (g/l jako Cl₂)':isCl(op)?'Dostupný chlor (% hmotnosti jako Cl₂)':op==='salt'?'Čistota NaCl (% hmotnosti)':'Kyselina kyanurová (% hmotnosti)';
+  $('maxLabel').textContent='Maximum jedné aplikace dle návodu ('+(unit||'g nebo ml')+')';
+}
+function calcDose(){
+  const op=$('op').value;
+  if(!labelInfo[op])fail('Nejprve vyber úpravu.');
+  if(!['outdoor','indoor'].includes($('pool').value))fail('Výpočet dávky je určen pouze pro soukromý bazén s chlorovou dezinfekcí.');
+  if(!$('fresh').checked)fail('Potvrď aktuální a ověřené měření.');
+  if(!$('confirmed').checked)fail('Potvrď údaje a vhodnost podle návodu přípravku.');
+  if(!$('product').value.trim())fail('Zadej konkrétní přípravek.');
+  const V=num('vol',0,10000,true);
+  let current,target,delta,amount,unit,detail;
+  if(op==='phminus'||op==='phplus'||op==='ta'){
+    const pH=num('ph',0,14,true);
+    const TAC=num('ta',0,2000);
+    if(pH<6||pH>9||TAC===0)fail('Měření mimo orientační oblast tohoto nástroje; ověř vodu a postup s odborníkem.');
+    current=op==='ta'?TAC:pH;
+    target=op==='ta'?num('target',0,2000,true):num('target',7,7.8);
+    delta=op==='phminus'?current-target:target-current;
+    unit=$('labelUnit').value;if(!['g','ml'].includes(unit))fail('Vyber jednotku z etikety.');
+    const a=num('labelAmount',0,1e8,true), lv=num('labelVolume',0,10000,true), step=num('labelStep',0,op==='ta'?2000:14,true);
+    amount=a*V/lv*(op==='ta'?Math.max(0,delta)/step:Math.min(1,Math.max(0,delta)/step));
+    detail=op==='ta'?'Přepočet podle koeficientu etikety, omezený maximem jedné aplikace. Po úpravě znovu změř TAC a pH.':'Odhad podle etikety, nejvýše jeden uvedený krok: skutečný posun pH není lineární. Po úpravě znovu změř pH i TAC.';
+  } else {
+    if(op==='cya'&&$('pool').value!=='outdoor')fail('Stabilizátor zde nepřidáváme automaticky. Tento režim je určen jen pro venkovní soukromý bazén.');
+    if(op==='salt'&&!$('solinator').checked)fail('Sůl počítáme jen pro potvrzený solinátor.');
+    const field=isCl(op)?'fc':op, limit=op==='salt'?20:op==='cya'?2000:100;
+    current=num(field,0,limit); target=num('target',0,limit,true);
+    delta=target-current;unit='g';
+    let pure=Math.max(0,delta)*V*(op==='salt'?1000:1);
+    if(isCl(op)){
+      const pH=num('ph',0,14,true), cya=num('cya',0,2000);
+      if(pH<7||pH>7.8)fail('Před výpočtem zvýšení chloru ověř pH; mimo orientační rozsah domácích bazénů 7,0–7,8.');
+      if(current>=10)fail('Vysoký chlor: ověř měření vhodnou metodou; běžný DPD test může při vysoké koncentraci ukázat falešně nízký výsledek.');
+      if(op==='chlor'&&(target<(cya>0?2:1)||target>5))fail('Cíl běžné chlorace je mimo bezpečnostní omezení tohoto nástroje. Ovšem i v tomto intervalu musí odpovídat návodu a skutečnému stavu vody.');
+      if(op==='shock'&&!$('shockCheck').checked)fail('Potvrď výslovný šokový návod a typ situace.');
+      const form=$('form').value;
+      if(form==='slow')fail('Pomalu rozpustné tablety: okamžitou dávku tento nástroj nepřepočítává; řiď se návodem a měřením.');
+      if(!['solid','liquid'].includes(form))fail('Vyber typ přípravku a správnou jednotku dostupného chloru.');
+      unit=form==='liquid'?'ml':'g';
+      amount=form==='liquid'?pure/num('strength',0,1000,true)*1000:pure/(num('strength',0,100,true)/100);
+      detail='Teoretický přepočet dostupného chloru, bez předpovědi skutečné spotřeby. '+(op==='shock'?'Šok pouze dle návodu. Zákaz koupání do ověřeného návratu všech hodnot podle návodu.':'Po cirkulaci dle návodu znovu změř volný chlor.');
+    }else{
+      amount=pure/(num('strength',0,100,true)/100);
+      detail=op==='salt'?'Přepočet koncentrace NaCl. Dodrž postup solinátoru, před opětovným spuštěním ověř rozpuštění a skutečnou salinitu.':'Teoretická změna CYA. Zohledni stabilizovaný chlor a další plánovaná přidání, po době stanovené výrobcem znovu změř.';
+    }
+  }
+  const cap=num('maxDose',0,1e8,true)*V/num('maxVolume',0,10000,true);
+  if(delta<=1e-9)return {none:true,detail:delta< -1e-9?'Naměřená hodnota je za cílem ve směru, který zvolený přípravek řeší. Nepřidávej ho; tento výsledek není potvrzení bezpečného koupání.':'Hodnota se rovná zadanému cíli; pro tuto úpravu nevychází žádná dávka.'};
+  const proposed=Math.min(amount,cap);
+  if(!Number.isFinite(proposed)||proposed<=0)fail('Výpočet mimo rozsah.');
+  return {V,amount,proposed,cap,unit,detail,current,target,product:$('product').value.trim(),limited:amount>cap+1e-9};
+}
+function showDose(){
+  try{
+    const r=calcDose();if(r.none){render('out','warnbox','Bez dávky',r.detail);return;}
+    const o=$('out');o.replaceChildren();
+    const box=document.createElement('div');box.className='tipbox';
+    const title=document.createElement('div');title.textContent='Orientační množství pro jednu aplikaci';
+    const value=document.createElement('div');value.className='value';
+    const floor=Math.floor((r.proposed+1e-10)*100)/100;
+    value.textContent=floor<=0?'Pod 0,01 '+r.unit+' – neměř nenulovou dávku odhadem':fmt(floor)+' '+r.unit+(r.unit==='g'&&floor>=1000?' ('+fmt(floor/1000,3)+' kg)':r.unit==='ml'&&floor>=1000?' ('+fmt(floor/1000,3)+' l)':'');
+    const p=document.createElement('p');p.textContent=r.product+' · bazén '+fmt(r.V)+' m³ · '+fmt(r.current)+' → '+fmt(r.target)+' (zadaný cíl)';
+    const detail=document.createElement('p');detail.textContent=r.detail;
+    box.append(title,value,p,detail);o.append(box);
+    if(r.limited){const w=document.createElement('div');w.className='warnbox';w.textContent='Omezeno maximem jedné aplikace z etikety. Teoretické množství bylo '+fmt(r.amount)+' '+r.unit+'. Zbytek nepřidávej automaticky; nejdřív znovu změř.';o.append(w);}
+  }catch(e){render('out','badbox','Výpočet zastaven',e.message);}
+}
+function computeLsi(){
+  try{
+    if(!$('fresh').checked||!$('lsiConfirm').checked)fail('Potvrď aktuální měření a správné jednotky.');
+    const pH=num('ph',6,9),T=num('temp',0,50),CH=num('ch',0,2000,true),TA=num('alkCorr',0,2000,true),TDS=num('tds',0,9999.999,true);
+    if(TDS<CH*0.4004)fail('TDS je nižší než obsah samotného vápníku. Ověř jednotky.');
+    if($('salt').value.trim()&&TDS<num('salt',0,20)*1000)fail('TDS je nižší než naměřená sůl. Ověř jednotky.');
+    if($('ta').value.trim()&&TA>num('ta',0,2000))fail('Korigovaná alkalita nesmí převyšovat naměřené TAC.');
+    const a=(Math.log10(TDS)-1)/10,b=-13.12*Math.log10(T+273)+34.55,c=Math.log10(CH)-0.4,d=Math.log10(TA);
+    const lsi=pH-(9.3+a+b-c-d);
+    render('lsiOut',Math.abs(lsi)<=0.3?'tipbox':'warnbox','LSI '+fmt(lsi,2),lsi>0.3?'Tendence k tvorbě CaCO₃ usazenin.':lsi< -0.3?'Nenasycená voda vůči CaCO₃, možnost rozpouštění vápenatých povrchů.':'Blízko rovnováhy CaCO₃. Samo o sobě neověřuje zdravotní nezávadnost vody.');
+  }catch(e){render('lsiOut','badbox','LSI nelze spočítat',e.message);}
+}
+
+const PKEY='bazen-chemie-koeficienty-v3';
+const profiles={phplus:'Plus',phminus:'Minus',ta:'Ta',cya:'Cya'};
+const profileIds=Object.values(profiles).flatMap(k=>['c'+k,'p'+k,'m'+k]);
+function applyProfile(showMessage=false){
+  const op=$('op').value,k=profiles[op];
+  $('profileInfo').hidden=!k;
+  if(!k){if(showMessage)render('profileStatus','warnbox','Bez profilu','Vyber pH+, pH−, alkalitu nebo CYA.');return;}
+  const coeff=dec($('c'+k).value),max=$('m'+k).value.trim();
+  if(!$('c'+k).value.trim()||!Number.isFinite(coeff)||coeff<=0||(op==='cya'&&coeff<1)){
+    if(op==='cya')$('strength').value='';else $('labelAmount').value='';
+    $('confirmed').checked=false;
+    render('profileStatus','badbox','Neplatný koeficient','Zadej kladný koeficient (CYA nejméně 1).');return;
+  }
+  $('product').value=$('p'+k).value;
+  $('maxDose').value=max;
+  $('maxVolume').value='1';
+  if(op==='cya')$('strength').value=String(100/coeff);
+  else{
+    $('labelAmount').value=String(coeff);
+    $('labelUnit').value='g';
+    $('labelVolume').value='1';
+    $('labelStep').value=op==='ta'?'1':'0.1';
+  }
+  $('confirmed').checked=false;
+  updateUnit();invalidate();
+  if(showMessage)render('profileStatus','tipbox','Profil načten','Ověř údaje podle etikety a potvrď je ve výpočtu.');
+}
+function saveProfiles(){
+  try{
+    const data={};
+    for(const k of Object.values(profiles)){
+      const raw=$('c'+k).value.trim(),v=dec(raw),max=$('m'+k).value.trim();
+      if(!raw||!Number.isFinite(v)||v<=0||(k==='Cya'&&v<1))fail('Neplatný koeficient: '+k+'.');
+      if(max&&(!Number.isFinite(dec(max))||dec(max)<=0))fail('Maximum musí být kladné: '+k+'.');
+      data['c'+k]=raw;data['m'+k]=max;data['p'+k]=$('p'+k).value.trim();
+    }
+    try{localStorage.setItem(PKEY,JSON.stringify(data));if(localStorage.getItem(PKEY)!==JSON.stringify(data))throw new Error('Zápis se nepotvrdil.');}
+    catch(e){applyProfile();render('profileStatus','warnbox','Nastavení je v paměti stránky','Prohlížeč nepovolil trvalé uložení. Po zavření stránky nebude nastavení přeneseno.');return;}
+    applyProfile();render('profileStatus','tipbox','Koeficienty uloženy','Nastavení je uložené v tomto prohlížeči; měření nikoli.');
+  }catch(e){render('profileStatus','badbox','Nelze uložit',e.message);}
+}
+function restoreProfiles(){
+  try{
+    const data=JSON.parse(localStorage.getItem(PKEY)||'null');
+    if(!data||typeof data!=='object')return;
+    for(const k of Object.values(profiles)){
+      const v=data['c'+k],m=data['m'+k],p=data['p'+k];
+      if(typeof v==='string'&&v.trim()&&Number.isFinite(dec(v))&&dec(v)>0&&(k!=='Cya'||dec(v)>=1))$('c'+k).value=v;
+      if(typeof m==='string'&&(m===''||(Number.isFinite(dec(m))&&dec(m)>0)))$('m'+k).value=m;
+      if(typeof p==='string')$('p'+k).value=p.slice(0,160);
+    }
+    render('profileStatus','tipbox','Koeficienty načteny','Uložené nastavení z tohoto prohlížeče.');
+  }catch(e){render('profileStatus','warnbox','Trvalé uložení není dostupné','Koeficienty můžeš upravit a používat v aktuální stránce.');}
+}
+
+$('op').addEventListener('change',()=>{resetProduct();updateOp();applyProfile();invalidate()});
+$('saveProfiles').addEventListener('click',saveProfiles);$('applyProfiles').addEventListener('click',()=>applyProfile(true));
+for(const id of ['form','labelUnit'])$(id).addEventListener('change',()=>{$('strength').value='';$('maxDose').value='';$('maxVolume').value='';$('confirmed').checked=false;updateUnit();invalidate()});
+document.addEventListener('input',e=>{invalidate();if(profileIds.includes(e.target.id)){applyProfile();return;}if(!['fresh','confirmed','lsiConfirm','shockCheck'].includes(e.target.id)){
+  $('confirmed').checked=false;
+  if(['pool','vol','ph','ta','fc','cya','salt','solinator'].includes(e.target.id))$('fresh').checked=false;
+  if(['temp','ch','alkCorr','tds','ph','ta','salt'].includes(e.target.id))$('lsiConfirm').checked=false;
+}});
+$('btnCalc').addEventListener('click',showDose);$('btnLsi').addEventListener('click',computeLsi);
+$('btnReset').addEventListener('click',()=>{document.querySelectorAll('input').forEach(el=>{if(profileIds.includes(el.id))return;if(el.type==='checkbox')el.checked=false;else el.value=''});document.querySelectorAll('select').forEach(el=>el.value='');updateOp();$('profileInfo').hidden=true;invalidate()});
+restoreProfiles();updateOp();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='offline: připraveno';navigator.storage?.persist?.().catch(()=>{})}).catch(()=>{$('offline').textContent='offline: nedostupné'});
+}
+</script>
+</body></html>
